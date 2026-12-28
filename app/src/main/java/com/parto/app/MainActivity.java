@@ -3,6 +3,8 @@ package com.parto.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebSettings;
@@ -17,6 +19,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final String REPO = "Jimothytibbles/Parto";
     private WebView web;
+    private ValueCallback<Uri[]> picker;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -27,9 +30,30 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = callback;
+                try {
+                    startActivityForResult(params.createIntent(), 1);
+                } catch (Exception e) {
+                    picker = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
         checkForUpdate();
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == 1 && picker != null) {
+            picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            picker = null;
+        }
     }
 
     private void checkForUpdate() {
