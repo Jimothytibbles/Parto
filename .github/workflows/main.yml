@@ -1,5 +1,10 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,8 +23,21 @@ jobs:
           npm pack @fontsource/doto@5
           tar xzf fontsource-doto-*.tgz
           for w in 500 700 900; do cp package/files/doto-latin-$w-normal.woff2 app/src/main/assets/doto-$w.woff2; done
-      - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: parto-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Load the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Add the KEYSTORE_B64 and KS_PASS secrets first"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/parto.jks"
+      - name: Build the signed APK
+        env:
+          KS_FILE: ${{ runner.temp }}/parto.jks
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: gradle assembleRelease
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk parto.apk
+          tag="v$GITHUB_RUN_NUMBER"
+          gh release create "$tag" parto.apk --title "Parto 1.$GITHUB_RUN_NUMBER" --notes "Automatic build" --latest || gh release upload "$tag" parto.apk --clobber
