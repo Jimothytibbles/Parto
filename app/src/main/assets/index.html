@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parto: resistors and microcontrollers</title>
+<meta name="claude:search" content="A microcontroller bench reference with a resistor color code decoder, calculators for Ohm’s law, LED resistors, voltage dividers and RC delays, and ESP32-S3 pin notes. Tabbed page with a drawn resistor and dot matrix readouts.">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;700;900&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--mut:#b9b9b9;--line:#3a3a3a;--card:rgba(0,0,0,.9);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--ink);font:700 16px/1.6 Doto,ui-monospace,monospace}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{max-width:900px;margin:auto;padding:24px 16px 48px}
+h1{font-size:clamp(4rem,22vw,9rem);font-weight:900;line-height:1;margin:0;letter-spacing:.04em}
+h2{font-size:1.4rem;font-weight:900;margin:24px 0 12px}
+header>div{display:inline-block;background:#000;padding:4px 8px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+nav a,button{font:inherit;color:#fff;background:#000;border:1px solid var(--line);border-radius:4px;padding:8px 12px;text-decoration:none;cursor:pointer}
+nav a[aria-current],button:hover,button[aria-pressed=true]{background:#fff;color:#000}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.box{border:1px solid var(--line);border-top:2px dotted #fff;border-radius:4px;padding:16px;background:#000}
+.box h2{margin:0 0 4px}
+.box small,.tip,label{color:var(--mut)}
+#calcs .box:first-child{grid-column:1/-1}
+#calcs .box:first-child .fields,#picks,.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 12px}
+label{display:block;margin-top:12px}
+input,select{display:block;width:100%;height:42px;margin-top:4px;padding:0 8px;font:inherit;color:#fff;background:#000;border:1px solid var(--line);border-radius:4px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+output{display:block;margin-top:12px;white-space:pre-line}
+.warn{border:1px dashed #fff;padding:12px}
+.res svg{display:block;width:100%}
+#val{font-size:clamp(2rem,10vw,4rem);font-weight:900;text-align:center;margin:8px 0 24px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td{border-bottom:1px dotted var(--line);padding:12px 12px 12px 0;vertical-align:top}
+td:first-child{font-weight:900;white-space:nowrap}
+#pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}
+#pins .care{border:1px dashed #fff}#pins .no{color:#777;text-decoration:line-through}#pins button:hover,#pins [aria-pressed=true]{color:#000}
+#bb{display:grid;grid-template-columns:repeat(20,22px);gap:2px;width:max-content;padding:8px 0}
+#bb button{width:22px;height:22px;padding:0;border:0;border-radius:50%;background:radial-gradient(#777 0 3px,transparent 4px)}
+#bb button.on{background:radial-gradient(#fff 0 7px,transparent 8px)}
+#bb .sp{margin-top:18px}
+pre{font:13px/1.5 ui-monospace,monospace;border:1px solid var(--line);padding:12px;overflow-x:auto}
+body[data-level="1"] [data-min="2"],body[data-level="1"] [data-min="3"],body[data-level="2"] [data-min="3"]{display:none!important}
+main{padding-bottom:160px}
+#levels{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+svg.dg{display:block;width:100%;margin:8px auto 20px;fill:none;stroke:#fff;stroke-width:2;background:#000}
+svg.dg text{fill:#fff;stroke:none;font-size:13px}
+li{margin:8px 0}
+input[type=checkbox]{width:24px;height:24px}
+#pet{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;text-align:right;pointer-events:none}
+#pet canvas{width:84px;height:84px;cursor:pointer;pointer-events:auto}
+#say{display:block;max-width:200px;margin-left:auto;background:#000;border:1px solid #fff;border-radius:8px;padding:6px 10px;font-size:14px;text-align:left}
+#say:empty{display:none}
+nav{display:block;background:#000;border:1px solid var(--line);border-radius:12px;padding:0 8px}
+nav div{position:relative;display:flex;flex-wrap:wrap;gap:4px;padding:8px 0 8px 56px}
+nav div+div{border-top:1px dotted var(--line)}
+nav span{position:absolute;left:4px;top:14px;font-size:13px;color:var(--mut)}
+nav a{border:0;border-radius:99px;padding:6px 10px;font-size:15px}
+nav a:hover:not([aria-current]){background:#262626}
+body{font-weight:500}
+h2,td:first-child,nav a,output{font-weight:700}
+section{scroll-margin-top:200vh;border:0;border-radius:12px;padding:4px 8px}
+.box{border:1px solid var(--line);border-radius:12px}
+nav a,button,input,select,#say,pre,.warn{border-radius:8px}
+input{accent-color:#fff}
+input[type=range]{padding:0;border:0}
+label:has([type=checkbox]){display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:12px;align-items:center}
+#levels button{font-size:14px;padding:6px 10px}
+input[type=checkbox]{margin:0}
+@media(max-width:600px){#pet canvas{width:52px;height:52px}#say{font-size:12px;max-width:140px}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main><header>
+<h1>Parto</h1>
+<div>Resistor codes, voltage math and ESP32-S3 pins</div>
+<div id="levels"></div></header><nav><div><span>Tools</span><a href="#resistors">Resistors</a><a href="#calculators">Math</a><a href="#esp32">Pins</a><a href="#board">Breadboard</a><a href="#parts">Parts</a></div><div><span>Learn</span><a href="#guides">Guides</a><a href="#diagrams">Diagrams</a><a href="#basics">Wiring</a><a href="#learn">Reference</a></div><div><span>Make</span><a href="#code">Code</a><a href="#builds">Builds</a><a href="#fix">Fix it</a><a href="#settings">Settings</a></div></nav>
+
+<section id="resistors">
+<div id="body" class="res"></div>
+<output id="val"></output>
+<div class="box">
+<div class="top"><label>Bands<select id="count"><option>4</option><option>5</option></select></label><label>Or type a value<input id="want" placeholder="4.7k"></label></div>
+<output id="msg"></output>
+<div id="picks"></div>
+<p class="tip">Read from the end where the bands bunch up. Gold or silver goes on the right.</p>
+</div>
+</section>
+
+<section id="calculators"><p>You can type shorthand like 10k, 2.2M or 20m.</p><div class="grid" id="calcs"></div></section>
+
+<section id="esp32">
+<h2>ESP32-S3 pin map</h2><p class="tip">Solid is good, dashed needs care, crossed out is off limits. Tap one.</p><div id="pins"></div><output id="pin"></output>
+<h2>Don’t fry it</h2>
+<p class="warn">GPIO pins are 3.3 V only. Put a divider or level shifter on any 5 V signal. Never drive a motor or relay straight from a pin.</p>
+<div class="scroll"><table>
+<tr><td>Pin current</td><td>Plan on 20 mA or less per pin, and use a transistor for bigger loads.</td></tr>
+<tr><td>Analog in</td><td>ADC1 is GPIO1–10. ADC2 is GPIO11–20 and can clash with Wi-Fi, so use ADC1 first.</td></tr>
+<tr><td>Boot pins</td><td>GPIO0, 3, 45 and 46 are read at startup. Avoid them for buttons and loads.</td></tr>
+<tr><td>USB</td><td>GPIO19 and 20 are USB data.</td></tr>
+<tr><td>Memory pins</td><td>Leave GPIO26–32 alone. Modules with octal memory also use 33–37.</td></tr>
+<tr><td>I2C OLED</td><td>Often SDA 8, SCL 9 in Arduino (check your board). Address is usually 0x3C.</td></tr>
+<tr><td>nRF24</td><td>Power from 3.3 V, never 5 V. A 100 µF cap across its VCC and GND helps with dropouts.</td></tr>
+</table></div>
+</section>
+
+<section id="basics">
+<h2>Common hookups</h2>
+<div class="scroll"><table>
+<tr><td>LED</td><td>Pin → resistor → LED long leg; short leg → GND.</td></tr>
+<tr><td>Button</td><td>Pin → button → GND, with <code>pinMode(pin, INPUT_PULLUP)</code>. Pressed reads LOW.</td></tr>
+<tr><td>Photoresistor</td><td>3.3 V → photoresistor → analog pin → 10k → GND. More light, higher reading.</td></tr>
+<tr><td>NPN switch</td><td>Pin → 1k → base, emitter → GND, load between supply and collector. Motors and relays need a flyback diode.</td></tr>
+</table></div>
+<h2>OLED and radio</h2><div class="scroll"><table><tr><td>OLED</td><td>VCC → 3V3, GND → GND, SDA → 8, SCL → 9</td></tr><tr><td>nRF24 power</td><td>VCC → 3V3, GND → GND, 100 µF across them</td></tr><tr><td>nRF24 data</td><td>SCK 12, MISO 13, MOSI 11, CSN 10, CE 4. Set them in code with SPI.begin(12,13,11,10).</td></tr></table></div><h2>Words you’ll see</h2>
+<div class="scroll"><table>
+<tr><td>GPIO</td><td>A pin you control in code.</td></tr>
+<tr><td>ADC</td><td>Turns a voltage into a number.</td></tr>
+<tr><td>PWM</td><td>Fast on/off switching to dim LEDs or set motor speed.</td></tr>
+<tr><td>I2C</td><td>Two-wire bus: SDA and SCL.</td></tr>
+<tr><td>SPI</td><td>Faster bus: MOSI, MISO, SCK and CS.</td></tr>
+<tr><td>UART</td><td>Serial link: TX goes to RX.</td></tr>
+<tr><td>HSI</td><td>High-speed internal clock, the built-in oscillator on STM32 chips.</td></tr>
+</table></div>
+</section>
+<section id="board"><h2>Breadboard explorer</h2><p>Tap a hole to see what it’s connected to.</p><div class="scroll"><div id="bb"></div></div><output id="bbmsg"></output><p class="tip">Some long boards split the power rails in the middle.</p></section><section id="parts"><h2>What is this part?</h2><div class="scroll"><table><tr><td>LED</td><td>Long leg is +. The flat side of the rim is −.</td></tr><tr><td>RGB LED</td><td>Longest leg is common. Check whether it goes to GND or 3V3.</td></tr><tr><td>Electrolytic cap</td><td>The striped side is −. Don’t put it in backwards.</td></tr><tr><td>2N3904, PN2222</td><td>Flat face toward you, legs down: E, B, C.</td></tr><tr><td>BC547</td><td>Flat face toward you, legs down: C, B, E.</td></tr><tr><td>Diode</td><td>The band marks the cathode (−).</td></tr><tr><td>Photoresistor</td><td>No polarity. Resistance drops in light.</td></tr><tr><td>Push button</td><td>Put it across the center gap. Use diagonal legs.</td></tr></table></div><p class="tip">Transistor legs vary by maker, so check the datasheet.</p></section><section id="code"><h2>Copy-paste sketches</h2><div id="snips"></div></section><section id="fix"><h2>Why isn’t it working?</h2><div class="scroll"><table><tr><td>LED is dark</td><td>Flip it, check the resistor and confirm both are in connected rows.</td></tr><tr><td>Upload fails</td><td>Hold BOOT, tap RESET, release BOOT, then upload. Try a data USB cable.</td></tr><tr><td>Serial is blank</td><td>On the native USB port, enable “USB CDC On Boot”. Match 115200 baud.</td></tr><tr><td>Button goes wild</td><td>Use INPUT_PULLUP and add a short debounce delay.</td></tr><tr><td>OLED is blank</td><td>Run the I2C scanner and check the address.</td></tr><tr><td>nRF24 won’t talk</td><td>Fix power first, then CE and CSN. You need a second radio to receive.</td></tr><tr><td>Board reboots</td><td>Something draws too much or is shorting 3V3. Unplug parts one at a time.</td></tr></table></div></section><section id="builds"><h2>Stuff to build</h2><div class="scroll"><table><tr><td>Night light</td><td>Photoresistor + 10k + LED. Turn the LED on when the reading drops.</td></tr><tr><td>Mood lamp</td><td>RGB LED + 3 resistors + button to cycle colors.</td></tr><tr><td>Light meter</td><td>Photoresistor + OLED bar graph.</td></tr><tr><td>Reaction game</td><td>LED + button + OLED. Random wait, then time the press.</td></tr><tr><td>Phone switch</td><td>Use the ESP32-S3’s Wi-Fi to toggle an LED from a web page.</td></tr></table></div></section>
+<section id="guides"><h2>Step-by-step guides</h2><p class="tip">Steps change with your level.</p><div id="steps"></div></section><section id="diagrams"><div id="reading"></div><h2>PWM</h2><label>Duty<input id="duty" type="range" max="100" value="50"></label><output id="dutyo"></output><div id="pwm"></div><div id="more"></div></section><section id="learn"><label>Search this page<input id="find" placeholder="solder, I2C, battery"></label><h2>Multimeter</h2><div class="scroll"><table><tr data-min="1"><td>Voltage</td><td>Probes across the part, power on. Use DC V.</td></tr><tr data-min="1"><td>Resistance</td><td>Power off, and pull one leg out of the circuit.</td></tr><tr data-min="1"><td>Continuity</td><td>Power off. A beep means connected.</td></tr><tr data-min="2"><td>Current</td><td>Meter goes in series. Never put it straight across power.</td></tr></table></div><h2>Soldering</h2><div class="scroll"><table><tr data-min="1"><td>Heat</td><td>Around 320–350 °C for leaded solder. Heat the pad and leg, then feed solder.</td></tr><tr data-min="1"><td>Good joint</td><td>Shiny little cone, not a ball.</td></tr><tr data-min="1"><td>Safety</td><td>Ventilate, wear eye protection, wash your hands.</td></tr><tr data-min="2"><td>Fix a bridge</td><td>Add flux, then drag a clean tip or use wick.</td></tr></table></div><h2>Power</h2><div class="scroll"><table><tr data-min="1"><td>USB</td><td>Easiest and safest for learning.</td></tr><tr data-min="1"><td>LiPo</td><td>Never short, puncture or charge without a proper charger.</td></tr><tr data-min="2"><td>Common ground</td><td>Separate supplies must share GND.</td></tr><tr data-min="2"><td>Decoupling</td><td>0.1 µF close to each chip’s power pin.</td></tr><tr data-min="3"><td>Deep sleep</td><td>Dev board regulators and LEDs often draw more than the chip.</td></tr></table></div><h2>Talking to parts</h2><div class="scroll"><table><tr data-min="1"><td>I2C</td><td>2 wires, many devices by address, needs pull-ups.</td></tr><tr data-min="2"><td>SPI</td><td>4 wires, fast, one CS per device.</td></tr><tr data-min="2"><td>UART</td><td>TX to RX, both sides at the same baud.</td></tr><tr data-min="2"><td>Level shifting</td><td>5 V outputs need a divider or shifter into the ESP32.</td></tr><tr data-min="3"><td>Interrupts</td><td>Keep handlers short, use volatile flags, no delay().</td></tr><tr data-min="3"><td>ADC accuracy</td><td>Average several samples and calibrate. ADC2 is shared with Wi-Fi.</td></tr></table></div></section><section id="settings"><h2>Settings</h2><label>Animate background<input type="checkbox" data-k="motion"></label><label>Show Pinchy<input type="checkbox" data-k="pet"></label><label>Pinchy talks<input type="checkbox" data-k="talk"></label><label>Background speed<input type="range" data-k="speed" min="0.2" max="3" step="0.2"></label><label>Background brightness<input type="range" data-k="bright" min="0" max="0.8" step="0.05"></label><label>Dot spacing<input type="range" data-k="gap" min="6" max="16" step="1"></label><label>Text size<input type="range" data-k="size" min="0.8" max="1.4" step="0.05"></label><label>Music volume<input type="range" data-k="vol" min="0" max="1" step="0.05"></label><p><button id="reset">Reset settings</button></p></section>
+</main>
+<div id="pet"><span id="say"></span><canvas width="168" height="168" aria-label="Pinchy, your bench buddy" role="button" tabindex="0"></canvas></div>
+<script>
+const $=id=>document.getElementById(id);
+const N='Black Brown Red Orange Yellow Green Blue Violet Grey White Gold Silver'.split(' ');
+const H='#111 #7a4520 #c62828 #ef7d00 #f4d000 #2e8b3d #1e63c6 #7b3fa0 #808080 #fff #c9a227 #c0c4c8'.split(' ');
+const TOL={1:1,2:2,5:.5,6:.25,7:.1,8:.05,10:5,11:10};
+function fmt(x,u){if(!isFinite(x))return'–';if(!x)return'0 '+u;const e=Math.max(-12,Math.min(9,Math.floor(Math.log10(Math.abs(x))/3)*3));return +(x/10**e).toPrecision(4)+' '+({'-12':'p','-9':'n','-6':'µ','-3':'m',0:'',3:'k',6:'M',9:'G'})[e]+u}
+function num(s){const m=s.trim().match(/^(\d*\.?\d+)\s*([pnuµmkKMG]?)\s*(Ω|[VAWF]|ohms?)?$/);return m?m[1]*({p:1e-12,n:1e-9,u:1e-6,'µ':1e-6,m:.001,k:1e3,K:1e3,M:1e6,G:1e9,'':1})[m[2]]:NaN}
+const digits=()=>+$('count').value-2;
+function build(){const d=digits(),start=d==2?[1,0,2,10]:[1,0,0,1,1];$('picks').innerHTML=start.map((v,i)=>{const opts=N.map((n,c)=>(i<d?c<10:i==d?true:c in TOL)?`<option value="${c}"${c==v?' selected':''}>${n}</option>`:'').join('');return`<label>${i<d?'Digit '+(i+1):i==d?'Multiplier':'Tolerance'}<select class="b">${opts}</select></label>`}).join('');draw()}
+function draw(){const v=[...document.querySelectorAll('.b')].map(s=>+s.value),d=digits(),m=v[d],r=+v.slice(0,d).join('')*10**(m>9?9-m:m);$('val').textContent=fmt(r,'Ω')+' ±'+TOL[v[d+1]]+'%';art(v)}
+function art(v){const xs=v.length==4?[142,208,260,438]:[138,190,232,274,438];const body='M110 30q0-16 18-16h44q14 0 22 10q6 6 18 6h176q12 0 18-6q8-10 22-10h44q18 0 18 16v80q0 16-18 16h-44q-14 0-22-10q-6-6-18-6H212q-12 0-18 6q-8 10-22 10h-44q-18 0-18-16z';$('body').innerHTML=`<svg viewBox="0 0 600 140" role="img" aria-label="Resistor: ${v.map(c=>N[c]).join(', ')}"><defs><clipPath id="c"><path d="${body}"/></clipPath><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".22" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs><path d="M0 70H600" stroke="#9a9fa2" stroke-width="7"/><g clip-path="url(#c)"><path fill="#d9bc89" d="M0 0H600V140H0z"/>${v.map((c,i)=>`<rect x="${xs[i]}" width="22" height="140" fill="${H[c]}"/>`).join('')}<path fill="url(#g)" d="M0 14H600V126H0z"/></g></svg>`}
+$('count').onchange=()=>{$('want').value='';$('msg').textContent='';build()};
+$('picks').onchange=draw;
+$('want').oninput=()=>{const r=num($('want').value),d=digits();let e=Math.floor(Math.log10(r))-d+1,s=Math.round(r/10**e);if(s==10**d){s/=10;e++}if(!(r>0)||e<-2||e>9){$('msg').textContent=$('want').value?'Try something like 330 or 4.7k.':'';return}const v=[...String(s)].map(Number).concat(e<0?9-e:e);document.querySelectorAll('.b').forEach((x,i)=>{if(i<v.length)x.value=v[i]});draw();const got=s*10**e;$('msg').textContent=Math.abs(got-r)>r*1e-6?'Rounded to '+fmt(got,'Ω'):'Colors updated above.'};
+const e12=r=>{const p=10**Math.floor(Math.log10(r)-1);return [10,12,15,18,22,27,33,39,47,56,68,82,100].map(n=>n*p).find(n=>n>=r*.999)};
+const calcs=[
+['Ohm’s law','Fill in any two',[['Volts','5'],['Amps',''],['Ohms','220'],['Watts','']],t=>{let[V,I,R,P]=t.map(num);if(t.filter(x=>x.trim()).length!=2)return'Fill in exactly two boxes.';if(V&&I){R=V/I;P=V*I}else if(V&&R){I=V/R;P=V*I}else if(V&&P){I=P/V;R=V/I}else if(I&&R){V=I*R;P=V*I}else if(I&&P){V=P/I;R=V/I}else if(R&&P){V=Math.sqrt(P*R);I=V/R}else return'Use numbers above zero.';return`${fmt(V,'V')}\n${fmt(I,'A')}\n${fmt(R,'Ω')}\n${fmt(P,'W')}`}],
+['LED resistor','Red is about 2 V, blue or white about 3 V',[['Supply volts','3.3'],['LED volts','2'],['LED milliamps','10']],t=>{const[s,f,i]=t.map(num);if(!(s>f&&i>0))return'Supply must be higher than LED volts, with current above zero.';const r=(s-f)/(i/1000),p=e12(r),a=(s-f)/p;return`Use ${fmt(p,'Ω')} (exact: ${fmt(r,'Ω')})\nCurrent: ${fmt(a,'A')}\nResistor power: ${fmt(a*a*p,'W')}${i>20?'\nThat’s a lot for a GPIO pin.':''}`}],
+['Voltage divider','Vin → R1 → Vout → R2 → GND',[['Vin','5'],['R1','10k'],['R2','18k']],t=>{const[v,a,b]=t.map(num);if(!(v>0&&a>0&&b>0))return'Enter three values above zero.';const o=v*b/(a+b);return`Vout: ${fmt(o,'V')}\nCurrent: ${fmt(v/(a+b),'A')}\n${o>3.3?'Too high for an ESP32 pin.':'Safe level for a 3.3 V pin.'}`}],
+['Series and parallel','Separate values with commas',[['Resistors','1k, 2.2k']],t=>{const r=t[0].split(',').map(num);if(!r.every(x=>x>0))return'Enter values like 1k, 470.';return`Series: ${fmt(r.reduce((a,b)=>a+b),'Ω')}\nParallel: ${fmt(1/r.reduce((a,b)=>a+1/b,0),'Ω')}`}],
+['RC delay','How long a capacitor takes',[['Ohms','10k'],['Microfarads','100']],t=>{const[r,c]=t.map(num);if(!(r>0&&c>0))return'Enter both values.';const x=r*c*1e-6;return`1τ (63% charged): ${fmt(x,'s')}\n5τ (basically full): ${fmt(5*x,'s')}`}],
+['Transistor base','For switching a load with an NPN',[['Load milliamps','100'],['Pin volts','3.3']],t=>{const[i,v]=t.map(num);if(!(i>0&&v>.7))return'Enter valid values.';const r=(v-.7)/(i/10000);let q=e12(r);if(q>r*1.001)q=e12(r/1.25);return`Base resistor: ${fmt(q,'Ω')}\nBase current: ${fmt((v-.7)/q,'A')}`}],
+['PWM average','8-bit duty',[['Duty 0 to 255','128']],t=>{const d=num(t[0]);return d>=0&&d<=255?`${(d/2.55).toFixed(1)}% on\nAverage: ${fmt(3.3*d/255,'V')}`:'Use 0 to 255.'}],
+['ADC to volts','Rough 12-bit estimate',[['Raw reading','2048']],t=>{const a=num(t[0]);return a>=0&&a<=4095?`About ${fmt(a/4095*3.1,'V')}\nFor better accuracy use analogReadMilliVolts().`:'Use 0 to 4095.'}],
+['Battery life','Ideal estimate',[['Battery mAh','2000'],['Draw mA','80']],t=>{const[c,d]=t.map(num);return c>0&&d>0?`${(c/d).toFixed(1)} hours\nExpect less in real life.`:'Enter both.'}],
+['555 blinker','Astable mode',[['R1','10k'],['R2','47k'],['Microfarads','100']],t=>{const[a,b,c]=t.map(num);return a>0&&b>0&&c>0?`${fmt(1.44/((a+2*b)*c*1e-6),'Hz')}\nPeriod: ${fmt((a+2*b)*c*1e-6/1.44,'s')}`:'Enter all three.'}],
+['Capacitor code','3 digits on ceramic caps',[['Code','104']],t=>{const m=t[0].match(/^(\\d\\d)(\\d)$/);return m?fmt(m[1]*10**m[2]*1e-12,'F'):'Enter 3 digits.'}],
+['SMD resistor code','Like 103, 4702 or 4R7',[['Code','103']],t=>{const c=t[0].trim(),m=c.match(/^(\\d{2,3})(\\d)$/);return m?fmt(m[1]*10**m[2],'Ω'):/^\\d*R\\d*$/i.test(c)&&c.length>1?fmt(+c.replace(/r/i,'.'),'Ω'):'Enter a code.'}]
+];
+calcs.forEach(([name,hint,fields,fn])=>{const d=document.createElement('div');d.className='box';d.innerHTML=`<h2>${name}</h2><small>${hint}</small>`+'<div class="fields">'+fields.map(([l,v])=>`<label>${l}<input value="${v}"></label>`).join('')+'</div><output></output>';const run=()=>d.querySelector('output').textContent=fn([...d.querySelectorAll('input')].map(i=>i.value));d.oninput=run;$('calcs').append(d);run()});
+function route(){const all=[...document.querySelectorAll('section')],h=location.hash.slice(1),id=all.some(x=>x.id==h)?h:'resistors';all.forEach(x=>x.style.display=x.id==id?'block':'none');document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+const NOTE={0:'BOOT button and strapping pin',3:'Strapping pin',19:'USB D−',20:'USB D+',43:'Serial TX',44:'Serial RX',45:'Strapping pin',46:'Strapping pin',38:'RGB LED on some dev boards',48:'RGB LED on some dev boards'};
+[...Array(49).keys()].filter(n=>n<22||n>25).forEach(n=>{const b=document.createElement('button'),no=n>25&&n<33,oct=n>32&&n<38,care=oct||[0,3,19,20,43,44,45,46].includes(n);b.textContent=n;b.className=no?'no':care?'care':'';b.onclick=()=>{document.querySelectorAll('#pins button').forEach(x=>x.setAttribute('aria-pressed',x==b));$('pin').textContent=`GPIO${n}: `+(no?'used by flash memory. Leave it alone.':oct?'used by octal memory on some modules.':NOTE[n]||(n<11&&n>0?'safe general pin, ADC1.':n>10&&n<19?'general pin, ADC2 (can clash with Wi-Fi).':'general purpose pin.'))};$('pins').append(b)});
+for(let r=0;r<14;r++)for(let c=0;c<20;c++){const b=document.createElement('button'),rail=r<2||r>11,g=rail?'r'+r:(r<7?'t':'b')+c;b.dataset.g=g;b.setAttribute('aria-label',`row ${r+1} column ${c+1}`);if(r==2||r==7||r==12)b.className='sp';b.onclick=()=>{document.querySelectorAll('#bb button').forEach(x=>x.classList.toggle('on',x.dataset.g==g));$('bbmsg').textContent=rail?'Power rail: connected left to right.':`Column ${c+1}: these 5 holes are connected. They don’t cross the center gap.`};$('bb').append(b)}
+[['Blink','void setup() { pinMode(4, OUTPUT); }\nvoid loop() {\n  digitalWrite(4, HIGH); delay(500);\n  digitalWrite(4, LOW);  delay(500);\n}'],['Button controls LED','void setup() {\n  pinMode(4, OUTPUT);\n  pinMode(5, INPUT_PULLUP);\n}\nvoid loop() {\n  digitalWrite(4, digitalRead(5) == LOW);\n}'],['Light sensor dims LED','void setup() { Serial.begin(115200); }\nvoid loop() {\n  int light = analogRead(1);\n  analogWrite(4, 255 - light / 16);\n  Serial.println(light);\n  delay(50);\n}'],['I2C scanner','#include <Wire.h>\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(8, 9);\n}\nvoid loop() {\n  for (byte a = 1; a < 127; a++) {\n    Wire.beginTransmission(a);\n    if (Wire.endTransmission() == 0) Serial.println(a, HEX);\n  }\n  delay(3000);\n}']].forEach(([n,code])=>{const h=document.createElement('h2'),pre=document.createElement('pre'),b=document.createElement('button');h.textContent=n;pre.textContent=code;b.textContent='Copy';b.onclick=()=>navigator.clipboard.writeText(code).then(()=>b.textContent='Copied',()=>b.textContent='Select the code to copy');$('snips').append(h,pre,b)});
+
+let S;const DEF={level:1,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,pet:true,talk:true,speed:1,bright:.38,gap:8,size:1,vol:.5,music:true};
+try{S={...DEF,...JSON.parse(localStorage.getItem('parto'))}}catch(e){S={...DEF}}
+const LV=['Beginner','Intermediate','Advanced'];
+let T=0,mood='idle',until=0,last=Date.now(),sayT;
+function react(m,text,ms=2500){mood=m;until=Date.now()+ms;last=Date.now();if(S.talk&&text){$('say').textContent=text;clearTimeout(sayT);sayT=setTimeout(()=>$('say').textContent='',ms+1000)}}
+function save(){try{localStorage.setItem('parto',JSON.stringify(S))}catch(e){}}
+function apply(){document.body.dataset.level=S.level;document.querySelector('main').style.zoom=S.size;$('pet').style.display=S.pet?'':'none';if(!S.talk)$('say').textContent='';document.querySelectorAll('[data-k]').forEach(i=>i.type=='checkbox'?i.checked=S[i.dataset.k]:i.value=S[i.dataset.k]);[...$('levels').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1==S.level));guides();topo();save()}
+LV.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{S.level=i+1;apply();react('happy',n+' mode on.')};$('levels').append(b)});
+function sym(items){let o='';items.forEach((it,i)=>{const[k,l]=it.split(':'),end=i==items.length-1;let d='M0 40H100';
+if(k=='p')d=(i?'M0 40H46':'M54 40H100')+'M46 40a4 4 0 1 0 8 0a4 4 0 1 0-8 0';
+if(k=='r')d='M0 40H30l4-10 8 20 8-20 8 20 8-20 4 10H100';
+if(k=='d')d='M0 40H38M38 28V52L62 40ZM62 28V52M62 40H100M54 26l8-9M62 28l8-9';
+if(k=='b')d='M0 40H32M68 40H100M30 30H70M50 30V20';
+if(k=='x')d='M0 40H14V24H86V56H14V40M86 40H100';
+if(k=='g')d='M0 40H50V50M36 50H64M42 57H58M47 64H53';
+if(k=='t')d='M0 40H100M50 40V68';
+o+=`<g transform="translate(${i*100})"><path d="${d}"/><text x="50" y="${k=='t'?84:k=='x'?45:14}" text-anchor="middle">${l}</text></g>`});return`<svg class="dg" viewBox="0 0 ${items.length*100} 90" style="max-width:${items.length*120}px">${o}</svg>`}
+function wires(name,pairs){return`<h2>${name}</h2><svg class="dg" viewBox="0 0 320 ${pairs.length*28+40}" style="max-width:520px"><text x="8" y="18">ESP32-S3</text><text x="312" y="18" text-anchor="end">${name}</text>`+pairs.map(([a,b],i)=>`<text x="8" y="${i*28+48}">${a}</text><path d="M80 ${i*28+44}H240" stroke-dasharray="2 5"/><text x="312" y="${i*28+48}" text-anchor="end">${b}</text>`).join('')+'</svg>'}
+const G=[['Light an LED',['p:GPIO4','r:330 Ω','d:LED','g:GND'],['Unplug USB while you wire.','Put the LED in the breadboard with each leg in a different column.','Connect GPIO4 to a 330 Ω resistor, and the resistor to the long leg.','Connect the short leg to GND.','Plug in, upload the Blink sketch and watch it flash.'],['Wire GPIO4 → 330 Ω → LED → GND.','Upload Blink, then change the delay values.'],['330 Ω from GPIO4, LED to GND (about 4 mA with a red LED).','Replace delay() with millis() or drive it with PWM.']],
+['Read a button',['p:GPIO5','b:Button','g:GND'],['Press the button across the center gap.','Run one leg to GPIO5.','Run the diagonal leg to GND.','Upload “Button controls LED” (keep the LED wired).','Hold the button. The LED lights.'],['Button between GPIO5 and GND with INPUT_PULLUP.','Pressed reads LOW. Add debounce to count presses.'],['Attach a FALLING interrupt on GPIO5.','Set a volatile flag and debounce in loop().']],
+['Sense light',['p:3V3','x:LDR','t:GPIO1','r:10k','g:GND'],['Connect 3V3 to one side of the photoresistor.','Join its other side to a 10k resistor in the same column.','Run a wire from that column to GPIO1.','Connect the resistor’s other end to GND.','Upload “Light sensor dims LED” and cover the sensor.'],['Make the LDR and 10k divider into GPIO1.','Print analogRead() and pick a threshold.'],['Choose the fixed resistor near √(Rdark × Rlight) for the widest swing.','Average samples and add hysteresis.']],
+['Switch a bigger load',['p:GPIO4','r:1k','x:NPN','g:GND'],['Ask someone experienced to check this one first.','GPIO4 → 1k → the transistor’s base.','Emitter → GND.','Load goes between its supply and the collector.','Motors and relays need a diode across them.'],['Low-side NPN switch with 1k base resistor and shared GND.','Add a flyback diode on inductive loads.'],['Size the base for Ic/10, check Ic max and heat.','Use a logic-level MOSFET for higher current.']]];
+function guides(){$('steps').innerHTML=G.map(g=>`<h2>${g[0]}</h2>${sym(g[1])}<ol>${g[S.level+1].map(x=>`<li>${x}</li>`).join('')}</ol>`).join('')}
+function pwm(){const d=+$('duty').value;let w='M0 70';for(let i=0;i<4;i++){const x=i*100;w+=`V${d?20:70}H${x+d}V${d<100?70:20}H${x+100}`}$('pwm').innerHTML=`<svg class="dg" viewBox="0 0 400 90"><path d="${w}"/></svg>`;$('dutyo').textContent=`${d}% on, averaging ${(3.3*d/100).toFixed(2)} V`}
+$('duty').oninput=pwm;pwm();
+let rc='M20 120';for(let t=0;t<=5;t+=.1)rc+=`L${20+t*70} ${120-100*(1-Math.exp(-t))}`;
+let u='M0 20H40',x=40;[0,1,0,0,0,0,0,1,0,1].forEach(v=>{u+=`V${v?20:60}H${x+=34}`});
+$('more').innerHTML='<h2>Capacitor charging</h2><svg class="dg" viewBox="0 0 400 140"><path d="M20 10V120H390"/><path d="'+rc+'"/><path stroke-dasharray="3 5" d="M90 120V57"/><text x="96" y="105">1τ = 63%</text><text x="300" y="40">5τ ≈ full</text></svg><div data-min="2"><h2>UART sending “A”</h2><svg class="dg" viewBox="0 0 400 80"><path d="'+u+'H400"/><text x="42" y="76">start</text><text x="160" y="76">8 bits, low first</text><text x="350" y="76">stop</text></svg></div>'+'<h2>Voltage divider</h2>'+sym(['p:Vin','r:R1','t:Vout','r:R2','g:GND'])+wires('OLED',[['3V3','VCC'],['GND','GND'],['GPIO8','SDA'],['GPIO9','SCL']])+'<div data-min="2">'+wires('nRF24',[['3V3','VCC'],['GND','GND'],['GPIO12','SCK'],['GPIO11','MOSI'],['GPIO13','MISO'],['GPIO10','CSN'],['GPIO4','CE']])+'</div>';
+[['Blink without delay',2,'bool on;\nunsigned long last;\nvoid setup() { pinMode(4, OUTPUT); }\nvoid loop() {\n  if (millis() - last >= 500) {\n    last = millis();\n    digitalWrite(4, on = !on);\n  }\n}'],['Button interrupt',3,'volatile bool hit = false;\nvoid IRAM_ATTR isr() { hit = true; }\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(5, INPUT_PULLUP);\n  attachInterrupt(5, isr, FALLING);\n}\nvoid loop() {\n  if (hit) { delay(30); hit = false; Serial.println("press"); }\n}'],['Deep sleep timer',3,'void setup() {\n  esp_sleep_enable_timer_wakeup(10ULL * 1000000);\n  esp_deep_sleep_start();\n}\nvoid loop() {}'],['Wi-Fi scanner',2,'#include <WiFi.h>\nvoid setup() { Serial.begin(115200); WiFi.mode(WIFI_STA); }\nvoid loop() {\n  int n = WiFi.scanNetworks();\n  for (int i = 0; i < n; i++) Serial.println(WiFi.SSID(i));\n  delay(5000);\n}']].forEach(([n,m,code])=>{const d=document.createElement('div');d.dataset.min=m;d.innerHTML=`<h2>${n}</h2><pre></pre><button>Copy</button>`;d.querySelector('pre').textContent=code;const b=d.querySelector('button');b.onclick=()=>navigator.clipboard.writeText(code).then(()=>b.textContent='Copied',()=>b.textContent='Select the code to copy');$('snips').append(d)});
+[...$('calcs').children].forEach((b,i)=>b.dataset.min=[1,1,2,2,2,3,2,3,1,3,1,2][i]);
+$('find').oninput=()=>{const q=$('find').value.toLowerCase();document.querySelectorAll('#learn tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')};
+document.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{S[i.dataset.k]=i.type=='checkbox'?i.checked:+i.value;apply();react('happy','Ooh, new settings.')});
+$('reset').onclick=()=>{S={...DEF};apply();react('happy','Back to normal.')};
+function topo(){const c=$('bg'),w=innerWidth,h=innerHeight;const r=Math.min(devicePixelRatio||1,2),W=Math.round(w*r),H2=Math.round(h*r);if(c.width!=W||c.height!=H2){c.width=W;c.height=H2}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);x.fillStyle=`rgba(255,255,255,${S.bright})`;for(let i=0;i<w;i+=S.gap)for(let j=0;j<h;j+=S.gap){const z=Math.sin(i/140+Math.sin(j/90+T)*2)+Math.cos(j/120+Math.sin(i/170-T*.7)*2.5)+Math.sin((i+j)/230+T*.4)*1.3;const f=z*2.5,a=1-Math.abs(f-Math.round(f))/.18;if(a>0){x.globalAlpha=a;x.fillRect(i,j,2,2)}}x.globalAlpha=1}
+onresize=topo;
+const BODY=['.#.#......#.#.','###........###','###..####..###','.############.','..##########..','..##########..','.############.','..##########..','#.##########.#','.#.########.#.','#..#......#..#','...#......#...'];
+const FACE={idle:['4,5 4,6 9,5 9,6','6,8 7,8'],blink:['3,6 4,6 9,6 10,6','6,8 7,8'],happy:['4,5 3,6 5,6 9,5 8,6 10,6','5,8 6,9 7,9 8,8'],worried:['3,5 4,5 3,6 4,6 9,5 10,5 9,6 10,6','6,8 7,8 6,9 7,9'],think:['5,4 5,5 10,4 10,5','7,8 8,8'],sleep:['3,6 4,6 5,6 8,6 9,6 10,6','7,9'],love:['3,4 5,4 3,5 4,5 5,5 4,6 8,4 10,4 8,5 9,5 10,5 9,6','5,8 6,9 7,9 8,8']};
+function pet(now){const c=document.querySelector('#pet canvas'),x=c.getContext('2d'),m=now<until?mood:now-last>30000?'sleep':now%4000<150?'blink':'idle',bob=S.motion?Math.sin(now/(m=='happy'?90:500))*(m=='happy'?8:3):0;x.clearRect(0,0,168,168);const dot=(cx,cy,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx*12+6,cy*12+14+bob,5.4,0,7);x.fill()};BODY.forEach((r,j)=>[...r].forEach((v,i)=>v=='#'&&dot(i,j,'#e5484d')));FACE[m].forEach(f=>f.split(' ').forEach(q=>dot(...q.split(',').map(Number),'#000')));if(playing){const y=1-now/900%1*.6;dot(6,y,'#fff');dot(7,y,'#fff');dot(7,y-1,'#fff');dot(7,y-2,'#fff')}}
+let prev=0;function loop(t){requestAnimationFrame(loop);if(t-prev<30)return;const dt=Math.min(t-prev,100);prev=t;if(S.motion){T+=dt*.0003*S.speed;topo()}if(S.pet)pet(Date.now())}
+const TIPS=['Unplug before rewiring.','Long leg is plus.','3.3 V pins only, friend.','Check GND first.','You’re doing great.'];
+const c=document.querySelector('#pet canvas');c.onclick=()=>react('love',TIPS[Math.random()*TIPS.length|0]);c.onkeydown=e=>{if(e.key=='Enter')c.onclick()};
+const HI={calculators:'Math time!',esp32:'Pick a pin.',board:'Poke a hole!',guides:'Let’s build.',fix:'Uh oh. We’ll sort it.',code:'Snacks for your board.',diagrams:'Pictures!',settings:'Make me comfy.'};
+addEventListener('hashchange',()=>react('happy',HI[location.hash.slice(1)]||'Ooh, what’s here?'));
+document.addEventListener('input',e=>{if(e.target.dataset.k)return;const o=e.target.closest('.box')?.querySelector('output')?.textContent||'';/Too high|a lot/.test(o)?react('worried','Careful, that could fry a pin!'):react('think','Hmm…',1200)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.parentNode.id=='pins')b.className=='no'?react('worried','Not that one!'):b.className=='care'?react('think','Careful with that pin.'):react('happy','Good pin!');else if(b.parentNode.id=='bb')react('happy','Connected!',1200);else if(b.textContent.startsWith('Cop'))react('love','Yoink!')});
+let ac,master,echo,timer,bar=0,playing=false;
+function note(m,t,v){[[1,v,'triangle'],[2,v/5,'sine']].forEach(([h,a,w])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=440*2**((m-69)/12)*h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+4);o.connect(g);g.connect(master);g.connect(echo);o.start(t);o.stop(t+4.1)})}
+function phrase(){const t=ac.currentTime+.1,chord=[[65,69,72,76],[60,64,67,71],[69,72,76,79],[62,65,69,72]][bar++%4];master.gain.value=S.vol;note(chord[0]-12,t,.14);chord.forEach((m,i)=>note(m,t+i*.45,.16));[2.1,3,3.9].forEach(d=>{if(Math.random()<.7)note(chord[Math.random()*4|0]+12,t+d,.1)})}
+const mb=document.createElement('button');mb.textContent='Play music';mb.style.marginTop='8px';$('levels').after(mb);
+mb.onclick=()=>{playing=!playing;mb.textContent=playing?'Stop music':'Play music';mb.setAttribute('aria-pressed',playing);if(playing){if(navigator.audioSession)navigator.audioSession.type='playback';ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();master=ac.createGain();const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);echo=ac.createDelay();echo.delayTime.value=.55;const fb=ac.createGain();fb.gain.value=.35;echo.connect(fb);fb.connect(echo);echo.connect(master);phrase();timer=setInterval(phrase,4800);react('happy','Ahh, cozy.')}else{clearInterval(timer);ac.close();master=null;react('idle','Quiet time.')}};
+document.addEventListener('input',()=>{if(master)master.gain.value=S.vol});
+const SY=[['r','Resistor','Limits current. Some diagrams draw a plain rectangle instead.'],['d','LED','Current flows the way the triangle points. Triangle side is the long leg.'],['b','Button','Open until you press it.'],['g','Ground','Every ground symbol is connected together.'],['t','Junction','A dot means joined. Crossing lines with no dot are not.']];
+$('reading').innerHTML='<h2>How to read a diagram</h2><p>Lines are wires. The picture shows what connects to what, not where parts sit.</p>'+SY.map(([k,n,d])=>sym([k+':'+n])+`<p>${d}</p>`).join('')+'<h2>Walk through one</h2>'+sym(['p:GPIO4','r:330 Ω','d:LED','g:GND'])+'<ol><li>Start at the power source or pin, here GPIO4.</li><li>Follow the line to the first part, the 330 Ω resistor.</li><li>Keep going into the LED. Check which way it points.</li><li>Finish at GND. A full path means current can flow.</li><li>On a breadboard, each wire between two parts is one shared column.</li><li data-min="2">Parts in one line are in series and share the same current.</li><li data-min="3">Parts on side-by-side branches are in parallel and share the same voltage.</li></ol><h2>Quick quiz</h2><div id="qs"></div><div id="qb"></div><output id="qo"></output>';
+let ans=0;function ask(){ans=(ans+1+Math.random()*3|0)%4;$('qs').innerHTML=sym([SY[ans][0]+':?'])}
+SY.slice(0,4).forEach(([k,n],i)=>{const b=document.createElement('button');b.textContent=n;b.style.margin='0 8px 8px 0';b.onclick=()=>{if(i==ans){$('qo').textContent='Yep, that was '+n+'. Here’s another.';react('happy','Nailed it!');ask()}else{$('qo').textContent='Not that one. Try again.';react('think','So close.')}};$('qb').append(b)});ask();
+const mc=mb.onclick;mb.onclick=()=>{mc();S.music=playing;save()};
+const auto=e=>{document.removeEventListener('click',auto,true);document.removeEventListener('keydown',auto,true);if(S.music&&!playing&&e.target!==mb)mc()};
+document.addEventListener('click',auto,true);document.addEventListener('keydown',auto,true);
+apply();requestAnimationFrame(loop);react('happy','Hi, I’m Pinchy!',3500);
+
+onhashchange=route;build();route();
+</script>
+</body>
+</html>
