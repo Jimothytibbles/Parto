@@ -80,6 +80,19 @@ textarea{display:block;width:100%;min-height:64px;margin-top:4px;padding:8px;fon
 .sub,.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sub button{flex:1}.row select{flex:1;width:auto;min-width:140px;margin:0}
 #chat{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;margin:8px 0}#chat p{margin:0}
 #chat .me{align-self:flex-end;max-width:85%;background:#fff;color:#000}#chat .bot{align-self:flex-start;max-width:95%}
+.bar{display:flex;align-items:center;gap:12px}.bar h2{flex:1;margin:0}
+body.aimode header,body.aimode nav,body.aimode #pet{display:none}
+body.aimode main{padding:0}
+body.aimode #ai{display:flex!important;flex-direction:column;height:calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/var(--z,1));border-radius:0;padding:8px}
+#p-chat{display:flex;flex-direction:column;flex:1;min-height:0}#p-chat[hidden]{display:none}
+#p-hist,#p-conf{flex:1;overflow-y:auto}
+body.aimode #chat{flex:1;max-height:none;min-height:0}
+#chat .me,#chat .bot{border:1px solid var(--line);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere;flex-shrink:0}
+#chat .me{white-space:pre-wrap}#chat pre{white-space:pre;max-width:100%;overflow-x:auto;margin:8px 0}#chat ul,#chat ol{padding-left:24px;margin:4px 0}#chat h3{font-size:1.1rem;margin:8px 0}
+#chat img,#shot img{display:block;max-width:160px;max-height:120px;margin-top:8px}
+#ask{min-height:48px}#send{margin-left:auto;background:#fff;color:#000}
+#photo{display:none}
+.pick{margin:0;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
@@ -140,13 +153,14 @@ textarea{display:block;width:100%;min-height:64px;margin-top:4px;padding:8px;fon
 <section id="guides"><h2>Step-by-step guides</h2><p class="tip">Steps change with your level.</p><div id="steps"></div></section><section id="diagrams"><div id="reading"></div><h2>PWM</h2><label>Duty<input id="duty" type="range" max="100" value="50"></label><output id="dutyo"></output><div id="pwm"></div><div id="more"></div></section><section id="learn"><label>Search this page<input id="find" placeholder="solder, I2C, battery"></label><h2>Multimeter</h2><div class="scroll"><table><tr data-min="1"><td>Voltage</td><td>Probes across the part, power on. Use DC V.</td></tr><tr data-min="1"><td>Resistance</td><td>Power off, and pull one leg out of the circuit.</td></tr><tr data-min="1"><td>Continuity</td><td>Power off. A beep means connected.</td></tr><tr data-min="2"><td>Current</td><td>Meter goes in series. Never put it straight across power.</td></tr></table></div><h2>Soldering</h2><div class="scroll"><table><tr data-min="1"><td>Heat</td><td>Around 320–350 °C for leaded solder. Heat the pad and leg, then feed solder.</td></tr><tr data-min="1"><td>Good joint</td><td>Shiny little cone, not a ball.</td></tr><tr data-min="1"><td>Safety</td><td>Ventilate, wear eye protection, wash your hands.</td></tr><tr data-min="2"><td>Fix a bridge</td><td>Add flux, then drag a clean tip or use wick.</td></tr></table></div><h2>Power</h2><div class="scroll"><table><tr data-min="1"><td>USB</td><td>Easiest and safest for learning.</td></tr><tr data-min="1"><td>LiPo</td><td>Never short, puncture or charge without a proper charger.</td></tr><tr data-min="2"><td>Common ground</td><td>Separate supplies must share GND.</td></tr><tr data-min="2"><td>Decoupling</td><td>0.1 µF close to each chip’s power pin.</td></tr><tr data-min="3"><td>Deep sleep</td><td>Dev board regulators and LEDs often draw more than the chip.</td></tr></table></div><h2>Talking to parts</h2><div class="scroll"><table><tr data-min="1"><td>I2C</td><td>2 wires, many devices by address, needs pull-ups.</td></tr><tr data-min="2"><td>SPI</td><td>4 wires, fast, one CS per device.</td></tr><tr data-min="2"><td>UART</td><td>TX to RX, both sides at the same baud.</td></tr><tr data-min="2"><td>Level shifting</td><td>5 V outputs need a divider or shifter into the ESP32.</td></tr><tr data-min="3"><td>Interrupts</td><td>Keep handlers short, use volatile flags, no delay().</td></tr><tr data-min="3"><td>ADC accuracy</td><td>Average several samples and calibrate. ADC2 is shared with Wi-Fi.</td></tr></table></div></section><section id="settings"><h2>Settings</h2><label>Animate background<input type="checkbox" data-k="motion"></label><label>Show Pinchy<input type="checkbox" data-k="pet"></label><label>Pinchy talks<input type="checkbox" data-k="talk"></label><label>Background speed<input type="range" data-k="speed" min="0.2" max="3" step="0.2"></label><label>Background brightness<input type="range" data-k="bright" min="0" max="0.8" step="0.05"></label><label>Dot spacing<input type="range" data-k="gap" min="6" max="16" step="1"></label><label>Text size<input type="range" data-k="size" min="0.8" max="1.4" step="0.05"></label><label>Pinchy sounds<input type="checkbox" data-k="sfx"></label><label>Pinchy sound volume<input type="range" data-k="vol" min="0" max="1" step="0.05"></label><p><button id="reset">Reset settings</button></p></section>
 <section id="bin"><h2>My parts bin</h2><p class="tip">Tick what you own.</p><div id="have" class="grid"></div><h2>What you can build</h2><div id="can"></div></section>
 <section id="sim"><h2>Breadboard sim</h2><p class="tip">Pick the column each leg goes in. Same column means connected.</p><div id="board2"></div><output id="simo"></output><div id="simc"></div></section>
-<section id="ai"><h2>Ask AI</h2>
+<section id="ai">
+<div class="bar"><button id="back" aria-label="Back to Parto">←</button><h2>Ask AI</h2><span id="dot" role="status">● …</span></div>
 <div class="sub"><button data-t="chat">Chat</button><button data-t="hist">History</button><button data-t="conf">Settings</button></div>
 <div id="p-chat"><div class="row"><select id="model" aria-label="Chat model"></select><button id="newc">New chat</button></div>
-<div id="chat"></div><textarea id="ask" placeholder="Ask about your circuit…" aria-label="Question"></textarea>
-<div class="row"><button id="send">Send</button><button id="stop" hidden>Stop</button><button id="redo">Retry</button><button id="copyall">Copy chat</button></div></div>
+<div id="chat"></div><div id="shot"></div><textarea id="ask" rows="2" placeholder="Ask about your circuit…" aria-label="Question"></textarea>
+<div class="row"><label class="pick">Photo<input id="photo" type="file" accept="image/*" hidden></label><button id="redo">Retry</button><button id="copyall">Copy chat</button><button id="stop" hidden>Stop</button><button id="send">Send</button></div></div>
 <div id="p-hist"><input id="hq" type="search" placeholder="Search chats" aria-label="Search chats"><div id="hlist"></div></div>
-<div id="p-conf"><p class="tip">Works in the app or from the Parto server on your PC.</p>
+<div id="p-conf"><p class="tip">Needs parto_server.py running on your PC.</p>
 <label>Server address<input id="srv" placeholder="http://192.168.1.20:8000"></label><label>API key<input id="key" type="password" autocomplete="off"></label>
 <div class="row"><button id="showk">Show key</button><button id="test">Test and load models</button></div><output id="aimsg"></output>
 <label>Creativity <span id="tempv"></span><input id="temp" type="range" min="0" max="1.5" step="0.1"></label>
@@ -273,13 +287,17 @@ let cur=chats[0]?.id;const chat=()=>chats.find(c=>c.id==cur),saveChats=()=>keep(
 const base=()=>{let u=$('srv').value.trim().replace(/(\/v1)?\/*$/,'');return u&&!/^https?:\/\//.test(u)?'http://'+u:u};
 const el=(tag,cls,text,box)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;box?.append(n);return n};
 const btn=(t,fn,box)=>{const b=el('button','',t,box);b.onclick=()=>fn(b);return b};
-const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>b.textContent='Copied',()=>b.textContent='Select to copy');
+const copy=(t,b)=>{const ok=()=>b.textContent='Copied',old=()=>{const a=el('textarea','','',document.body);a.value=t;a.select();document.execCommand('copy')?ok():b.textContent='Copy failed';a.remove()};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,old):old()};
 const twice=(b,fn)=>{if(b.dataset.sure){delete b.dataset.sure;fn()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}};
 function pane(t){['chat','hist','conf'].forEach(p=>$('p-'+p).hidden=p!=t);document.querySelectorAll('.sub button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));if(t=='hist')listChats()}
+const pics=new WeakMap();let shot=null;
+function inline(t,box){t.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).forEach(x=>{if(/^\*\*.+\*\*$/.test(x))el('b','',x.slice(2,-2),box);else if(/^`.+`$/.test(x))el('code','',x.slice(1,-1),box);else if(x)box.append(x)})}
+function md(text,box){text.split('```').forEach((part,i)=>{if(i%2){const code=part.replace(/^[\w+#-]*\n/,'').replace(/\n$/,'');el('pre','',code,box);btn('Copy code',b=>copy(code,b),box);return}
+let list;part.trim().split('\n').forEach(line=>{const m=line.match(/^\s*([-*]|\d+\.)\s+(.*)/);if(m){const tag=/\d/.test(m[1])?'ol':'ul';if(list?.tagName.toLowerCase()!=tag){list=el(tag,'','',box);if(tag=='ol')list.start=parseInt(m[1])}inline(m[2],el('li','','',list));return}list=null;const h=line.match(/^#+\s+(.*)/);if(line.trim())inline(h?h[1]:line,el(h?'h3':'div','','',box))})})}
 function render(){const box=$('chat'),c=chat();box.innerHTML='';
-if(!c?.msgs.length)['Why is my LED dim?','How do I wire an OLED to my ESP32-S3?','Explain pull-up resistors'].forEach(q=>btn(q,()=>{$('ask').value=q;send()},box));
-else c.msgs.forEach(m=>{const p=el('p',m.role=='user'?'me':'bot',m.content,box);if(m.role!='user'){el('br','','',p);btn('Copy',b=>copy(m.content,b),p)}});
-if(ctl&&ctl.id==cur)el('p','bot','thinking…',box);box.scrollTop=box.scrollHeight}
+if(!c?.msgs.length)['Why is my LED dim?','What can I build with my parts?','Explain pull-up resistors'].forEach(q=>btn(q,()=>{$('ask').value=q;send()},box));
+else c.msgs.forEach(m=>{if(m.role=='user'){const d=el('div','me',m.content,box),src=pics.get(m);if(src)el('img','','',d).src=src}else{const d=el('div','bot','',box);md(m.content,d);btn('Copy',b=>copy(m.content,b),d)}});
+if(ctl&&ctl.id==cur){ctl.node=el('div','bot','',box);md(ctl.text||'thinking…',ctl.node)}box.scrollTop=box.scrollHeight}
 function listChats(){const q=$('hq').value.toLowerCase(),box=$('hlist');box.innerHTML='';
 chats.filter(c=>(c.title+c.msgs.map(m=>m.content).join(' ')).toLowerCase().includes(q)).forEach(c=>{const d=el('div','box','',box);el('h2','',c.title,d);el('small','',new Date(c.t).toLocaleDateString()+', '+c.msgs.length+' messages',d);const r=el('div','row','',d);
 btn('Open',()=>{cur=c.id;render();pane('chat')},r);btn('Rename',b=>{const i=el('input');i.value=c.title;i.onchange=()=>{c.title=i.value.trim()||c.title;saveChats();listChats()};d.querySelector('h2').replaceWith(i);i.focus()},r);
@@ -287,11 +305,17 @@ btn('Delete',b=>twice(b,()=>{chats=chats.filter(x=>x!=c);if(cur==c.id)cur=chats[
 if(!box.children.length)el('p','tip','No chats here yet.',box)}
 function fill(){const m=$('model');m.innerHTML='';[...new Set(['auto',cfg.model,...cfg.models])].forEach(n=>el('option','',n,m));m.value=cfg.model}
 const why=e=>e.name=='AbortError'?'Stopped.':e.name=='TypeError'?'Can’t reach your PC. Check the server is running and the address.':e.message;
-async function answer(c){if(ctl)return;ctl=new AbortController();ctl.id=c.id;$('send').disabled=true;$('stop').hidden=false;render();react('think','Asking…');let err;
-try{const r=await fetch(base()+'/ai',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Key':$('key').value.trim()},body:JSON.stringify({messages:c.msgs.slice(-cfg.mem).map(({role,content})=>({role,content})),model:cfg.model,temperature:cfg.temp})}),d=await r.json();if(!r.ok)throw Error(d.error);c.msgs.push({role:'assistant',content:d.reply});c.t=Date.now();saveChats();react('happy','Got one!')}
-catch(e){err=why(e);react('worried','No signal.')}ctl=null;$('send').disabled=false;$('stop').hidden=true;render();if(err&&cur==c.id)el('p','bot',err+' Tap Retry to try again.',$('chat'))}
-function send(){const q=$('ask').value.trim();if(!q||ctl)return;if(!base()||!$('key').value.trim()){pane('conf');$('aimsg').textContent='Add your server address and API key first.';return}
-let c=chat();if(!c){c={id:Date.now(),title:q.slice(0,40),msgs:[],t:Date.now()};chats.unshift(c);cur=c.id}c.msgs.push({role:'user',content:q});c.t=Date.now();saveChats();$('ask').value='';answer(c)}
+const setup=()=>`Skill level: ${LV[S.level-1]}. Parts they own: ${have.map(k=>PARTS[k]).join(', ')||'none listed'}.`;
+async function answer(c){if(ctl)return;ctl=new AbortController();const run=ctl;run.id=c.id;run.text='';$('send').hidden=true;$('stop').hidden=false;render();react('think','Asking…');let err;
+const list=c.msgs.slice(-cfg.mem).map(m=>{const src=pics.get(m);return{role:m.role,content:src&&m==c.msgs.at(-1)?[{type:'text',text:m.content},{type:'image_url',image_url:{url:src}}]:m.content}});
+try{const r=await fetch(base()+'/ai',{method:'POST',signal:run.signal,headers:{'Content-Type':'application/json','X-Key':$('key').value.trim()},body:JSON.stringify({messages:list,model:cfg.model,temperature:cfg.temp,context:setup(),stream:true})});
+if((r.headers.get('content-type')||'').includes('json')){const d=await r.json();if(!r.ok)throw Error(d.error);run.text=d.reply}
+else{if(!r.ok)throw Error('Server error '+r.status);const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const{done,value}=await rd.read();if(done)break;run.text+=dec.decode(value,{stream:true});if(run.node?.isConnected){const box=$('chat'),low=box.scrollHeight-box.scrollTop-box.clientHeight<80;run.node.innerHTML='';md(run.text,run.node);if(low)box.scrollTop=box.scrollHeight}}}
+if(!run.text)throw Error('The AI sent an empty reply.');react('happy','Got one!')}
+catch(e){err=why(e)+(pics.has(c.msgs.at(-1))?' This model may not read photos; try another.':'');react('worried','No signal.')}
+if(run.text){c.msgs.push({role:'assistant',content:run.text});c.t=Date.now();saveChats()}ctl=null;$('send').hidden=false;$('stop').hidden=true;render();if(err&&cur==c.id)el('div','bot',err,$('chat'))}
+function send(){const q=$('ask').value.trim()||(shot?'What is wrong in this photo?':'');if(!q||ctl)return;if(!base()||!$('key').value.trim()){pane('conf');$('aimsg').textContent='Add your server address and API key first.';return}
+let c=chat();if(!c){c={id:Date.now(),title:q.slice(0,40),msgs:[],t:Date.now()};chats.unshift(c);cur=c.id}const m={role:'user',content:q};if(shot){pics.set(m,shot);shot=null;$('shot').innerHTML=''}c.msgs.push(m);c.t=Date.now();saveChats();$('ask').value='';answer(c)}
 $('srv').value=store('parto-srv',/^http:/.test(location.href)?location.origin:'');$('key').value=store('parto-key','');$('temp').value=cfg.temp;$('tempv').textContent=cfg.temp;$('mem').value=cfg.mem;fill();
 $('srv').onchange=()=>keep('parto-srv',base());$('key').onchange=()=>keep('parto-key',$('key').value.trim());
 $('model').onchange=()=>{cfg.model=$('model').value;saveCfg()};$('mem').onchange=()=>{cfg.mem=+$('mem').value;saveCfg()};$('temp').oninput=()=>{cfg.temp=+$('temp').value;$('tempv').textContent=cfg.temp;saveCfg()};
@@ -304,6 +328,15 @@ $('copyall').onclick=()=>{const c=chat();if(c)copy(c.msgs.map(m=>(m.role=='user'
 $('hq').oninput=listChats;$('wipeall').onclick=()=>twice($('wipeall'),()=>{chats=[];cur=null;saveChats();keep('parto-chat',[]);render();$('wipeall').textContent='Delete all chats'});
 $('ask').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();send()}};
 pane('chat');render();
+$('photo').onchange=()=>{const f=$('photo').files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);shot=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);const box=$('shot');box.innerHTML='';el('img','','',box).src=shot;btn('Remove photo',()=>{shot=null;box.innerHTML=''},box)};im.src=URL.createObjectURL(f);$('photo').value=''};
+async function ping(){if(location.hash!='#ai'||document.hidden)return;let up=false;if(base())try{await fetch(base()+'/ping',{signal:AbortSignal.timeout(4000)});up=true}catch(e){}$('dot').textContent=up?'● online':'● offline';$('dot').style.color=up?'#4ade80':'#ff6b6b'}
+function mode(){const on=location.hash=='#ai';document.body.classList.toggle('aimode',on);document.body.style.setProperty('--z',S.size);if(on){scrollTo(0,0);ping()}}
+addEventListener('hashchange',mode);setInterval(ping,15000);$('srv').addEventListener('change',ping);$('back').onclick=()=>location.hash='resistors';mode();
+function askAbout(q){cur=null;location.hash='ai';pane('chat');render();$('ask').value=q}
+const addAsk=(after,q)=>{const b=btn('Ask AI about this',()=>askAbout(q()));after.after(b);return b};
+const drawGuides=guides;guides=()=>{drawGuides();$('steps').querySelectorAll('h2').forEach(h=>addAsk(h,()=>`Walk me through "${h.textContent}" on the ESP32-S3.`))};guides();
+const pinAsk=addAsk($('pin'),()=>`What should I know about this pin? ${$('pin').textContent}`);pinAsk.hidden=true;$('pins').addEventListener('click',e=>{if(e.target.closest('button'))pinAsk.hidden=false});
+document.querySelectorAll('#fix tr').forEach(r=>{const td=r.cells[1];btn('Ask AI',()=>askAbout(`Help me troubleshoot: ${r.cells[0].textContent}.`),el('div','','',td))});
 apply();requestAnimationFrame(loop);react('happy','Hi, I’m Pinchy!',3500);
 
 onhashchange=route;build();route();
