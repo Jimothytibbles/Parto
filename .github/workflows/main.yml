@@ -12,6 +12,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Bundle the dot matrix font
+        continue-on-error: true
+        run: |
+          npm pack @fontsource/doto@5
+          tar xzf fontsource-doto-*.tgz
+          for w in 500 700 900; do cp package/files/doto-latin-$w-normal.woff2 app/src/main/assets/doto-$w.woff2; done
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
