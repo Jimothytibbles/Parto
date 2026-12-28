@@ -149,7 +149,6 @@ textarea{display:block;width:100%;min-height:64px;margin-top:4px;padding:8px;fon
 <div id="p-conf"><p class="tip">Works in the app or from the Parto server on your PC.</p>
 <label>Server address<input id="srv" placeholder="http://192.168.1.20:8000"></label><label>API key<input id="key" type="password" autocomplete="off"></label>
 <div class="row"><button id="showk">Show key</button><button id="test">Test and load models</button></div><output id="aimsg"></output>
-<label>Extra instructions<textarea id="sys" placeholder="Explain like I’m new to this"></textarea></label>
 <label>Creativity <span id="tempv"></span><input id="temp" type="range" min="0" max="1.5" step="0.1"></label>
 <label>Messages the AI remembers<select id="mem"><option>4</option><option>8</option><option>20</option><option>50</option></select></label>
 <p><button id="wipeall">Delete all chats</button></p></div></section>
@@ -268,7 +267,7 @@ const g=q.match(/^(?:gpio)?\s*(\d+)$/),pin=g&&[...$('pins').children].find(b=>b.
 [...document.querySelectorAll('section tr,section li,section .box,#snips>div,#steps h2')].filter(x=>x.textContent.toLowerCase().includes(q)).slice(0,7).forEach(x=>{const sec=x.closest('section').id;add(sec+': '+(x.querySelector('h2,td')||x).textContent.slice(0,40),()=>{location.hash=sec;setTimeout(()=>x.scrollIntoView({block:'center'}),80)})});if(!$('hits').children.length)$('hits').textContent='Nothing found.'}
 $('q').oninput=find;
 
-const cfg={model:'auto',sys:'',temp:.7,mem:8,models:[],...store('parto-aicfg',{})},saveCfg=()=>keep('parto-aicfg',cfg);
+const cfg={model:'auto',temp:.7,mem:8,models:[],...store('parto-aicfg',{})},saveCfg=()=>keep('parto-aicfg',cfg);
 let chats=store('parto-chats',null),ctl=null;if(!chats){const old=store('parto-chat',[]);chats=old.length?[{id:1,title:old[0].content.slice(0,40),msgs:old,t:Date.now()}]:[]}
 let cur=chats[0]?.id;const chat=()=>chats.find(c=>c.id==cur),saveChats=()=>keep('parto-chats',chats.slice(0,50));
 const base=()=>{let u=$('srv').value.trim().replace(/(\/v1)?\/*$/,'');return u&&!/^https?:\/\//.test(u)?'http://'+u:u};
@@ -289,13 +288,13 @@ if(!box.children.length)el('p','tip','No chats here yet.',box)}
 function fill(){const m=$('model');m.innerHTML='';[...new Set(['auto',cfg.model,...cfg.models])].forEach(n=>el('option','',n,m));m.value=cfg.model}
 const why=e=>e.name=='AbortError'?'Stopped.':e.name=='TypeError'?'Can’t reach your PC. Check the server is running and the address.':e.message;
 async function answer(c){if(ctl)return;ctl=new AbortController();ctl.id=c.id;$('send').disabled=true;$('stop').hidden=false;render();react('think','Asking…');let err;
-try{const r=await fetch(base()+'/ai',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Key':$('key').value.trim()},body:JSON.stringify({messages:c.msgs.slice(-cfg.mem).map(({role,content})=>({role,content})),model:cfg.model,system:cfg.sys,temperature:cfg.temp})}),d=await r.json();if(!r.ok)throw Error(d.error);c.msgs.push({role:'assistant',content:d.reply});c.t=Date.now();saveChats();react('happy','Got one!')}
+try{const r=await fetch(base()+'/ai',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Key':$('key').value.trim()},body:JSON.stringify({messages:c.msgs.slice(-cfg.mem).map(({role,content})=>({role,content})),model:cfg.model,temperature:cfg.temp})}),d=await r.json();if(!r.ok)throw Error(d.error);c.msgs.push({role:'assistant',content:d.reply});c.t=Date.now();saveChats();react('happy','Got one!')}
 catch(e){err=why(e);react('worried','No signal.')}ctl=null;$('send').disabled=false;$('stop').hidden=true;render();if(err&&cur==c.id)el('p','bot',err+' Tap Retry to try again.',$('chat'))}
 function send(){const q=$('ask').value.trim();if(!q||ctl)return;if(!base()||!$('key').value.trim()){pane('conf');$('aimsg').textContent='Add your server address and API key first.';return}
 let c=chat();if(!c){c={id:Date.now(),title:q.slice(0,40),msgs:[],t:Date.now()};chats.unshift(c);cur=c.id}c.msgs.push({role:'user',content:q});c.t=Date.now();saveChats();$('ask').value='';answer(c)}
-$('srv').value=store('parto-srv',/^http:/.test(location.href)?location.origin:'');$('key').value=store('parto-key','');$('sys').value=cfg.sys;$('temp').value=cfg.temp;$('tempv').textContent=cfg.temp;$('mem').value=cfg.mem;fill();
+$('srv').value=store('parto-srv',/^http:/.test(location.href)?location.origin:'');$('key').value=store('parto-key','');$('temp').value=cfg.temp;$('tempv').textContent=cfg.temp;$('mem').value=cfg.mem;fill();
 $('srv').onchange=()=>keep('parto-srv',base());$('key').onchange=()=>keep('parto-key',$('key').value.trim());
-$('model').onchange=()=>{cfg.model=$('model').value;saveCfg()};$('sys').onchange=()=>{cfg.sys=$('sys').value;saveCfg()};$('mem').onchange=()=>{cfg.mem=+$('mem').value;saveCfg()};$('temp').oninput=()=>{cfg.temp=+$('temp').value;$('tempv').textContent=cfg.temp;saveCfg()};
+$('model').onchange=()=>{cfg.model=$('model').value;saveCfg()};$('mem').onchange=()=>{cfg.mem=+$('mem').value;saveCfg()};$('temp').oninput=()=>{cfg.temp=+$('temp').value;$('tempv').textContent=cfg.temp;saveCfg()};
 $('showk').onclick=()=>{const k=$('key'),hide=k.type=='password';k.type=hide?'text':'password';$('showk').textContent=hide?'Hide key':'Show key'};
 $('test').onclick=async()=>{const out=$('aimsg');out.textContent='Connecting…';try{const r=await fetch(base()+'/models',{headers:{'X-Key':$('key').value.trim()}}),d=await r.json().catch(()=>{throw Error('Update parto_server.py on your PC.')});if(!r.ok)throw Error(d.error);cfg.models=d.models;saveCfg();fill();keep('parto-srv',base());keep('parto-key',$('key').value.trim());out.textContent=`Connected. ${d.models.length} models ready in the Chat tab.`;react('happy','We’re in!')}catch(e){out.textContent=why(e)}};
 document.querySelectorAll('.sub button').forEach(b=>b.onclick=()=>pane(b.dataset.t));
