@@ -2,7 +2,9 @@ package com.parto.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ContentValues;
 import android.content.Intent;
+import android.provider.MediaStore;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.net.Uri;
@@ -20,6 +22,7 @@ public class MainActivity extends Activity {
     private static final String REPO = "Jimothytibbles/Parto";
     private WebView web;
     private ValueCallback<Uri[]> picker;
+    private Uri photo;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -35,7 +38,16 @@ public class MainActivity extends Activity {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = callback;
                 try {
-                    startActivityForResult(params.createIntent(), 1);
+                    if (params.isCaptureEnabled()) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Images.Media.DISPLAY_NAME, "parto-" + System.currentTimeMillis() + ".jpg");
+                        values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        photo = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                        startActivityForResult(new Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                                .putExtra(MediaStore.EXTRA_OUTPUT, photo), 2);
+                    } else {
+                        startActivityForResult(params.createIntent(), 1);
+                    }
                 } catch (Exception e) {
                     picker = null;
                     return false;
@@ -50,6 +62,13 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == 2 && photo != null) {
+            boolean taken = result == RESULT_OK;
+            if (!taken) getContentResolver().delete(photo, null, null);
+            if (picker != null) picker.onReceiveValue(taken ? new Uri[]{photo} : null);
+            picker = null;
+            photo = null;
+        }
         if (request == 1 && picker != null) {
             picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             picker = null;
