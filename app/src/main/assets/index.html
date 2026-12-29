@@ -91,7 +91,7 @@ body.aimode #chat{flex:1;max-height:none;min-height:0}
 #chat .me{white-space:pre-wrap}#chat pre{white-space:pre;max-width:100%;overflow-x:auto;margin:8px 0}#chat ul,#chat ol{padding-left:24px;margin:4px 0}#chat h3{font-size:1.1rem;margin:8px 0}
 #chat img,#shot img{display:block;max-width:160px;max-height:120px;margin-top:8px}
 #ask{min-height:48px}#send{margin-left:auto;background:#fff;color:#000}
-#photo{display:none}
+#photo,#cam{display:none}
 .pick{margin:0;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:#fff;cursor:pointer}
 </style>
 </head>
@@ -158,7 +158,7 @@ body.aimode #chat{flex:1;max-height:none;min-height:0}
 <div class="sub"><button data-t="chat">Chat</button><button data-t="hist">History</button><button data-t="conf">Settings</button></div>
 <div id="p-chat"><div class="row"><select id="model" aria-label="Chat model"></select><button id="newc">New chat</button></div>
 <div id="chat"></div><div id="shot"></div><textarea id="ask" rows="2" placeholder="Ask about your circuit…" aria-label="Question"></textarea>
-<div class="row"><label class="pick">Photo<input id="photo" type="file" accept="image/*" hidden></label><button id="redo">Retry</button><button id="copyall">Copy chat</button><button id="stop" hidden>Stop</button><button id="send">Send</button></div></div>
+<div class="row"><label class="pick">Take photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label><label class="pick">Gallery<input id="photo" type="file" accept="image/*" hidden></label><button id="redo">Retry</button><button id="copyall">Copy chat</button><button id="stop" hidden>Stop</button><button id="send">Send</button></div></div>
 <div id="p-hist"><input id="hq" type="search" placeholder="Search chats" aria-label="Search chats"><div id="hlist"></div></div>
 <div id="p-conf"><p class="tip">Needs parto_server.py running on your PC.</p>
 <label>Server address<input id="srv" placeholder="http://192.168.1.20:8000"></label><label>API key<input id="key" type="password" autocomplete="off"></label>
@@ -328,7 +328,7 @@ $('copyall').onclick=()=>{const c=chat();if(c)copy(c.msgs.map(m=>(m.role=='user'
 $('hq').oninput=listChats;$('wipeall').onclick=()=>twice($('wipeall'),()=>{chats=[];cur=null;saveChats();keep('parto-chat',[]);render();$('wipeall').textContent='Delete all chats'});
 $('ask').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();send()}};
 pane('chat');render();
-$('photo').onchange=()=>{const f=$('photo').files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);shot=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);const box=$('shot');box.innerHTML='';el('img','','',box).src=shot;btn('Remove photo',()=>{shot=null;box.innerHTML=''},box)};im.src=URL.createObjectURL(f);$('photo').value=''};
+const pick=e=>{const input=e.target,f=input.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);shot=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);const box=$('shot');box.innerHTML='';el('img','','',box).src=shot;btn('Remove photo',()=>{shot=null;box.innerHTML=''},box)};im.src=URL.createObjectURL(f);input.value=''};$('photo').onchange=$('cam').onchange=pick;
 async function ping(){if(location.hash!='#ai'||document.hidden)return;let up=false;if(base())try{await fetch(base()+'/ping',{signal:AbortSignal.timeout(4000)});up=true}catch(e){}$('dot').textContent=up?'● online':'● offline';$('dot').style.color=up?'#4ade80':'#ff6b6b'}
 function mode(){const on=location.hash=='#ai';document.body.classList.toggle('aimode',on);document.body.style.setProperty('--z',S.size);if(on){scrollTo(0,0);ping()}}
 addEventListener('hashchange',mode);setInterval(ping,15000);$('srv').addEventListener('change',ping);$('back').onclick=()=>location.hash='resistors';mode();
